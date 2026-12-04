@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-repo_inventory}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-repo_inventory}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,8 +20,8 @@ services:
   qdrant:
     image: qdrant/qdrant:latest
     ports:
-      - "${QDRANT_HTTP_PORT:-6333}:6333"
-      - "${QDRANT_GRPC_PORT:-6334}:6334"
+      - "127.0.0.1:${QDRANT_HTTP_PORT:-6333}:6333"
+      - "127.0.0.1:${QDRANT_GRPC_PORT:-6334}:6334"
     volumes:
       - qdrant_storage:/qdrant/storage
     healthcheck:
@@ -36,7 +36,7 @@ services:
     environment:
       HF_HOME: /data
     ports:
-      - "${TEI_EMBED_PORT:-8081}:80"
+      - "127.0.0.1:${TEI_EMBED_PORT:-8081}:80"
     volumes:
       - tei_embed_cache:/data
     healthcheck:
@@ -69,7 +69,7 @@ services:
       HF_HOME: /data
     restart: unless-stopped
     ports:
-      - "${TEI_RERANK_PORT:-8082}:80"
+      - "127.0.0.1:${TEI_RERANK_PORT:-8082}:80"
     volumes:
       - tei_rerank_cache:/data
     healthcheck:
@@ -83,7 +83,7 @@ services:
     environment:
       OLLAMA_HOST: 0.0.0.0:11434
     ports:
-      - "${OLLAMA_PORT:-11434}:11434"
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
     volumes:
       - ollama_data:/root/.ollama
     healthcheck:
@@ -114,7 +114,7 @@ services:
       INGEST_EMBED_BATCH_SIZE: ${INGEST_EMBED_BATCH_SIZE:-8}
       INGEST_UPSERT_BATCH_SIZE: ${INGEST_UPSERT_BATCH_SIZE:-64}
     ports:
-      - "${API_PORT:-8000}:8000"
+      - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - ./sources:/app/sources
     depends_on:
@@ -172,7 +172,7 @@ services:
       context: .
       dockerfile: docker/frontend.Dockerfile
     ports:
-      - "${FRONTEND_PORT:-5173}:80"
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
     depends_on:
       api:
         condition: service_healthy
@@ -188,7 +188,7 @@ services:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
     ports:
-      - "${PROMETHEUS_PORT:-9090}:9090"
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     volumes:
       - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
